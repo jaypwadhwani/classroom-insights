@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classroom Insights - Prototype</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .animate-bounce {
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .animate-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        .icon {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+    
+        /* Sage Green Theme */
+        .sage-green-gradient {
+            background: linear-gradient(135deg, #6B8E7F 0%, #8BA89D 100%);
+        }
+        .sage-green-gradient-hover {
+            background: linear-gradient(135deg, #5a7a6d 0%, #7a9989 100%);
+        }
+        .sage-green-solid {
+            background: #6B8E7F;
+        }
+        .sage-green-solid-hover {
+            background: #5a7a6d;
+        }
+        .bg-sage-gradient {
+            background: linear-gradient(135deg, #6B8E7F 0%, #8BA89D 100%);
+        }
+        .bg-sage-50 {
+            background-color: #f0f4f3;
+        }
+        .bg-sage-100 {
+            background-color: #e8f0ed;
+        }
+        .bg-sage-200 {
+            background-color: #d4e4dc;
+        }
+        .bg-sage-500 {
+            background-color: #6B8E7F;
+        }
+        .bg-sage-600 {
+            background-color: #5a7a6d;
+        }
+        .bg-sage-700 {
+            background-color: #4a6a5d;
+        }
+        .border-sage-200 {
+            border-color: #d4e4dc;
+        }
+        .border-sage-300 {
+            border-color: #c1d8cc;
+        }
+        .text-sage-600 {
+            color: #5a7a6d;
+        }
+        .text-sage-700 {
+            color: #4a6a5d;
+        }
+        .text-sage-800 {
+            color: #3a5a4d;
+        }
+        .text-sage-900 {
+            color: #2a4a3d;
+        }
+        .hover\:bg-sage-700:hover {
+            background-color: #4a6a5d;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Simple SVG Icons as components
+        const Upload = ({className}) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+            </svg>
+        );
+
+        const Brain = ({className}) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/>
+                <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/>
+            </svg>
+        );
+
+        const Target = ({className}) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="10"/>
+                <circle cx="12" cy="12" r="6"/>
+                <circle cx="12" cy="12" r="2"/>
+            </svg>
+        );
+
+        const AlertCircle = ({className}) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+        );
+
+        const TrendingUp = ({className}) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                <polyline points="17 6 23 6 23 12"/>
+            </svg>
+        );
+
+        const Users = ({className}) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+        );
+
+        const ArrowDown = ({className}) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <polyline points="19 12 12 19 5 12"/>
+            </svg>
+        );
+
+        const ArrowUp = ({className}) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="12" y1="19" x2="12" y2="5"/>
+                <polyline points="5 12 12 5 19 12"/>
+            </svg>
+        );
+
+        const Minus = ({className}) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+        );
+
+        const X = ({className}) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+        );
+
+        const CheckCircle = ({className}) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+        );
+
+        const Clock = ({className}) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+            </svg>
+        );
+
+        const Download = ({className}) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+        );
+
+        const Sparkles = ({className}) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                <path d="M5 3v4"/>
+                <path d="M19 17v4"/>
+                <path d="M3 5h4"/>
+                <path d="M17 19h4"/>
+            </svg>
+        );
+
+        const Search = ({className}) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.35-4.35"/>
+            </svg>
+        );
+
+        const Mail = ({className}) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+        );
+
+        const Filter = ({className}) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+            </svg>
+        );
+
+        const UserCheck = ({className}) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="8.5" cy="7" r="4"/>
+                <polyline points="17 11 19 13 23 9"/>
+            </svg>
+        );
+
+        function ClassroomInsights() {
+          const [view, setView] = useState('upload');
+          const [selectedStudent, setSelectedStudent] = useState(null);
+          const [activeSection, setActiveSection] = useState('overview');
+          const [searchTerm, setSearchTerm] = useState('');
+          const [filterLevel, setFilterLevel] = useState('all'); // all, high, medium
+          const [showEmailModal, setShowEmailModal] = useState(false);
+          const [showSuccessToast, setShowSuccessToast] = useState(false);
+          const [toastMessage, setToastMessage] = useState('');
+          const [startedPlans, setStartedPlans] = useState([]);
+          const [planProgress, setPlanProgress] = useState({}); // Track activity completion
+          const [showTrendModal, setShowTrendModal] = useState(false);
+          const [comparisonHighlight, setComparisonHighlight] = useState(null); // 'school' or 'national'
+          const [expandedSkill, setExpandedSkill] = useState(null);
+          const [skillOrder, setSkillOrder] = useState([0, 1, 2, 3, 4]); // Track order of skills
+          const [draggedSkill, setDraggedSkill] = useState(null);
+          const [metricModal, setMetricModal] = useState(null); // 'students', 'skill', 'comparison', 'roster'
+
+          const classData = {
+            healthScore: 78,
+            schoolAverage: 73,
+            nationalPercentile: 68,
+            studentsNeedingHelp: 4,
+            mostMissedSkill: "Math: Word Problems",
+            classSize: 20,
+            gradeDistribution: {
+              A: 6,
+              B: 8,
+              C: 2,
+              D: 3,
+              F: 1
+            },
+            weeklyTrend: [
+              { week: 'Week 1', score: 72 },
+              { week: 'Week 2', score: 74 },
+              { week: 'Week 3', score: 76 },
+              { week: 'Week 4', score: 78 }
+            ]
+          };
+
+          const skills = [
+            { 
+              name: "Main Idea", 
+              mastered: 14, 
+              partial: 4, 
+              struggling: 2,
+              masteredStudents: ["Emma Wilson", "Olivia Brown", "Ava Davis", "Isabella Garcia", "Sophia Martinez", "Charlotte Rodriguez", "Amelia Lopez", "Mia Johnson", "Harper Taylor", "Evelyn Gonzalez", "Abigail Lee", "Emily Clark", "Ella Lewis", "Madison Walker"],
+              partialStudents: ["Noah Thompson", "Liam Chen", "Mason Hall", "Logan Young"],
+              strugglingStudents: ["Ethan Allen", "Lucas King"]
+            },
+            { 
+              name: "Evidence", 
+              mastered: 13, 
+              partial: 5, 
+              struggling: 2,
+              masteredStudents: ["Emma Wilson", "Olivia Brown", "Ava Davis", "Isabella Garcia", "Sophia Martinez", "Charlotte Rodriguez", "Amelia Lopez", "Harper Taylor", "Evelyn Gonzalez", "Abigail Lee", "Emily Clark", "Ella Lewis", "Madison Walker"],
+              partialStudents: ["Noah Thompson", "Liam Chen", "Mason Hall", "Logan Young", "Mia Johnson"],
+              strugglingStudents: ["Ethan Allen", "Lucas King"]
+            },
+            { 
+              name: "Fractions", 
+              mastered: 11, 
+              partial: 5, 
+              struggling: 4,
+              masteredStudents: ["Emma Wilson", "Olivia Brown", "Ava Davis", "Isabella Garcia", "Sophia Martinez", "Charlotte Rodriguez", "Amelia Lopez", "Evelyn Gonzalez", "Abigail Lee", "Emily Clark", "Madison Walker"],
+              partialStudents: ["Mia Johnson", "Liam Chen", "Mason Hall", "Logan Young", "Ella Lewis"],
+              strugglingStudents: ["Harper Taylor", "Noah Thompson", "Ethan Allen", "Lucas King"]
+            },
+            { 
+              name: "Word Problems", 
+              mastered: 10, 
+              partial: 6, 
+              struggling: 4,
+              masteredStudents: ["Emma Wilson", "Olivia Brown", "Ava Davis", "Isabella Garcia", "Sophia Martinez", "Charlotte Rodriguez", "Amelia Lopez", "Evelyn Gonzalez", "Abigail Lee", "Emily Clark"],
+              partialStudents: ["Mia Johnson", "Liam Chen", "Mason Hall", "Logan Young", "Ella Lewis", "Madison Walker"],
+              strugglingStudents: ["Harper Taylor", "Noah Thompson", "Ethan Allen", "Lucas King"]
+            },
+            { 
+              name: "Writing Org", 
+              mastered: 12, 
+              partial: 6, 
+              struggling: 2,
+              masteredStudents: ["Emma Wilson", "Olivia Brown", "Ava Davis", "Isabella Garcia", "Sophia Martinez", "Charlotte Rodriguez", "Amelia Lopez", "Harper Taylor", "Evelyn Gonzalez", "Abigail Lee", "Emily Clark", "Madison Walker"],
+              partialStudents: ["Noah Thompson", "Mia Johnson", "Liam Chen", "Mason Hall", "Logan Young", "Ella Lewis"],
+              strugglingStudents: ["Ethan Allen", "Lucas King"]
+            }
+          ];
+
+          const atRiskStudents = [
+            {
+              name: "Harper Taylor",
+              avgGrade: "D",
+              trend: "declining",
+              primaryIssue: "Math: Fractions & Word Problems",
+              specificMisconception: "Confuses denominator meaning with multiplication",
+              urgency: "high"
+            },
+            {
+              name: "Noah Thompson", 
+              avgGrade: "D+",
+              trend: "declining",
+              primaryIssue: "Math: Word Problems",
+              specificMisconception: "Struggles to translate word problems into equations",
+              urgency: "high"
+            },
+            {
+              name: "Mia Johnson",
+              avgGrade: "D+",
+              trend: "stable",
+              primaryIssue: "Reading: Evidence & Main Idea",
+              specificMisconception: "Relies on prior knowledge instead of text evidence",
+              urgency: "medium"
+            },
+            {
+              name: "Liam Chen",
+              avgGrade: "D+",
+              trend: "stable",
+              primaryIssue: "Reading Comprehension",
+              specificMisconception: "Difficulty identifying main idea vs details",
+              urgency: "medium"
+            }
+          ];
+
+          const interventions = [
+            {
+              title: "Small Group: Fraction Foundations",
+              students: ["Harper Taylor", "Noah Thompson"],
+              skill: "Math: Fractions",
+              duration: "2 weeks, 20 min/day",
+              activities: [
+                "Visual fraction models with manipulatives",
+                "Real-world fraction scenarios (pizza, measuring)",
+                "Peer teaching with visual aids"
+              ],
+              priority: "high"
+            },
+            {
+              title: "Word Problem Strategy Workshop",
+              students: ["Harper Taylor", "Noah Thompson"],
+              skill: "Math: Word Problems",
+              duration: "1 week, 15 min/day",
+              activities: [
+                "Break down word problems step-by-step",
+                "Underline key words and numbers",
+                "Draw pictures before solving"
+              ],
+              priority: "high"
+            },
+            {
+              title: "Evidence-Based Reading Practice",
+              students: ["Mia Johnson", "Liam Chen"],
+              skill: "Reading: Evidence from Text",
+              duration: "3 weeks, 15 min/day",
+              activities: [
+                "Highlight evidence in short passages",
+                "Complete sentence starters with text quotes",
+                "Partner discussions about finding proof"
+              ],
+              priority: "medium"
+            }
+          ];
+
+          const handleFileUpload = async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            setView('analyzing');
+            setTimeout(() => {
+              setView('dashboard');
+            }, 2500);
+          };
+
+          const showToast = (message) => {
+            setToastMessage(message);
+            setShowSuccessToast(true);
+            setTimeout(() => setShowSuccessToast(false), 3000);
+          };
+
+          const handleStartPlan = (planTitle, activities) => {
+            setStartedPlans([...startedPlans, planTitle]);
+            // Initialize progress for this plan
+            setPlanProgress({
+              ...planProgress,
+              [planTitle]: {
+                started: new Date().toLocaleDateString(),
+                completedActivities: [],
+                totalActivities: activities.length
+              }
+            });
+            showToast(`✅ Started: ${planTitle}`);
+          };
+
+          const toggleActivity = (planTitle, activityIndex) => {
+            const plan = planProgress[planTitle];
+            const completed = plan.completedActivities || [];
+            const newCompleted = completed.includes(activityIndex)
+              ? completed.filter(i => i !== activityIndex)
+              : [...completed, activityIndex];
+            
+            setPlanProgress({
+              ...planProgress,
+              [planTitle]: {
+                ...plan,
+                completedActivities: newCompleted
+              }
+            });
+
+            if (newCompleted.length === plan.totalActivities) {
+              showToast(`🎉 Plan "${planTitle}" completed!`);
+            }
+          };
+
+          const getProgressPercentage = (planTitle) => {
+            const plan = planProgress[planTitle];
+            if (!plan) return 0;
+            return Math.round((plan.completedActivities.length / plan.totalActivities) * 100);
+          };
+
+          const handleDragStart = (index) => {
+            setDraggedSkill(index);
+          };
+
+          const handleDragOver = (e) => {
+            e.preventDefault();
+          };
+
+          const handleDrop = (dropIndex) => {
+            if (draggedSkill === null) return;
+            
+            const newOrder = [...skillOrder];
+            const draggedItem = newOrder[draggedSkill];
+            newOrder.splice(draggedSkill, 1);
+            newOrder.splice(dropIndex, 0, draggedItem);
+            
+            setSkillOrder(newOrder);
+            setDraggedSkill(null);
+            showToast('📋 Skills reordered by priority');
+          };
+
+          const handleDownloadReport = () => {
+            // Create a simple text report
+            const reportContent = `CLASSROOM INSIGHTS REPORT
+3rd Grade - Fall 2024
+
+CLASS HEALTH SCORE: ${classData.healthScore}%
+School Average: ${classData.schoolAverage}%
+National Percentile: ${classData.nationalPercentile}th
+
+STUDENTS NEEDING HELP: ${classData.studentsNeedingHelp}
+Most Missed Skill: ${classData.mostMissedSkill}
+
+GRADE DISTRIBUTION:
+A: ${classData.gradeDistribution.A} students (${Math.round(classData.gradeDistribution.A/classData.classSize*100)}%)
+B: ${classData.gradeDistribution.B} students (${Math.round(classData.gradeDistribution.B/classData.classSize*100)}%)
+C: ${classData.gradeDistribution.C} students (${Math.round(classData.gradeDistribution.C/classData.classSize*100)}%)
+D: ${classData.gradeDistribution.D} students (${Math.round(classData.gradeDistribution.D/classData.classSize*100)}%)
+F: ${classData.gradeDistribution.F} students (${Math.round(classData.gradeDistribution.F/classData.classSize*100)}%)
+
+AT-RISK STUDENTS:
+${atRiskStudents.map(s => `- ${s.name} (${s.avgGrade}): ${s.primaryIssue}`).join('\n')}
+
+RECOMMENDED INTERVENTIONS:
+${interventions.map(i => `- ${i.title} (${i.duration})`).join('\n')}
+
+Generated: ${new Date().toLocaleDateString()}`;
+
+            // Create download link
+            const blob = new Blob([reportContent], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'classroom-insights-report.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showToast('📥 Report downloaded successfully!');
+          };
+
+          const handleCopyEmail = () => {
+            const emailText = `Dear Parents and Guardians,
+
+I wanted to share some updates on our class's progress and provide you with insights into how your child is doing academically.
+
+Overall Class Performance:
+I'm pleased to report that our class has shown steady improvement over the past month, with an average score of 78%. This is above both our school average (73%) and puts us in the 68th percentile nationally.
+
+Areas of Focus:
+We've identified that some students need additional support in Math: Word Problems and Reading: Finding Text Evidence. I've created personalized intervention plans for students who are struggling in these areas.
+
+How You Can Help at Home:
+• Practice reading together and ask your child to point out evidence from the text
+• Work through word problems step-by-step, drawing pictures when helpful
+• Celebrate small wins and encourage a growth mindset
+• Reach out if you have any questions or concerns
+
+If your child is one of the students receiving additional support, you'll receive a separate email with specific details about their personalized intervention plan and how we're working together to help them succeed.
+
+Thank you for your continued partnership in your child's education. Together, we can help every student reach their full potential.
+
+Warm regards,
+[Your Name]
+3rd Grade Teacher`;
+
+            navigator.clipboard.writeText(emailText).then(() => {
+              showToast('📋 Email copied to clipboard!');
+            });
+          };
+
+          const getTrendIcon = (trend) => {
+            if (trend === 'declining') return <ArrowDown className="w-4 h-4 text-sage-600" />;
+            if (trend === 'improving') return <ArrowUp className="w-4 h-4 text-green-500" />;
+            return <Minus className="w-4 h-4 text-gray-400" />;
+          };
+
+          const scrollToSection = (section) => {
+            setActiveSection(section);
+            const element = document.getElementById(section);
+            if (element) {
+              element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          };
+
+          if (view === 'upload') {
+            return (
+              <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+                <div className="max-w-5xl mx-auto px-6 py-16">
+                  {/* Hero Section */}
+                  <div className="bg-sage text-white rounded-3xl p-12 text-center mb-8 shadow-xl" style={{background: '#6B8E7F'}}>
+                    <h1 className="text-5xl font-black mb-4">Transform Your Teaching</h1>
+                    <p className="text-xl opacity-95 mb-8 max-w-2xl mx-auto">
+                      See exactly which students need help and how to help them succeed
+                    </p>
+                    <div className="flex gap-4 justify-center flex-wrap">
+                      <div className="bg-white bg-opacity-20 backdrop-blur-sm px-4 py-2 rounded-lg text-sm font-semibold">
+                        📊 Data-Driven
+                      </div>
+                      <div className="bg-white bg-opacity-20 backdrop-blur-sm px-4 py-2 rounded-lg text-sm font-semibold">
+                        ⚡ 2-Min Setup
+                      </div>
+                      <div className="bg-white bg-opacity-20 backdrop-blur-sm px-4 py-2 rounded-lg text-sm font-semibold">
+                        ✨ AI-Powered
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Timeline Section */}
+                  <div className="bg-white rounded-3xl shadow-xl p-10 mb-8">
+                    <h2 className="text-3xl font-bold text-center mb-10 text-gray-900">
+                      Your Journey to Better Outcomes
+                    </h2>
+                    
+                    <div className="max-w-2xl mx-auto mb-10">
+                      {/* Step 1 */}
+                      <div className="flex gap-6 mb-8 relative">
+                        <div className="flex flex-col items-center">
+                          <div className="w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-lg z-10" style={{background: '#6B8E7F', color: 'white'}}>
+                            📤
+                          </div>
+                          <div className="w-0.5 h-full bg-gray-200 absolute top-14 left-7"></div>
+                        </div>
+                        <div className="flex-1 pt-3">
+                          <h3 className="text-xl font-semibold mb-2 text-gray-900">Upload Your Student Grades</h3>
+                          <p className="text-gray-600 leading-relaxed">
+                            Simply drag and drop an Excel file with your students' assignment grades. Takes less than 30 seconds.
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Step 2 */}
+                      <div className="flex gap-6 mb-8 relative">
+                        <div className="flex flex-col items-center">
+                          <div className="w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-lg z-10" style={{background: '#6B8E7F', color: 'white'}}>
+                            🔍
+                          </div>
+                          <div className="w-0.5 h-full bg-gray-200 absolute top-14 left-7"></div>
+                        </div>
+                        <div className="flex-1 pt-3">
+                          <h3 className="text-xl font-semibold mb-2 text-gray-900">AI Identifies Patterns & Gaps</h3>
+                          <p className="text-gray-600 leading-relaxed">
+                            Our system analyzes performance trends, detects common misconceptions, and flags at-risk students automatically.
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Step 3 */}
+                      <div className="flex gap-6">
+                        <div className="w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-lg" style={{background: '#6B8E7F', color: 'white'}}>
+                          🎯
+                        </div>
+                        <div className="flex-1 pt-3">
+                          <h3 className="text-xl font-semibold mb-2 text-gray-900">Get Actionable Intervention Plans</h3>
+                          <p className="text-gray-600 leading-relaxed">
+                            Receive specific strategies, activities, and timelines tailored to each student's needs. Ready to implement today.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Upload CTA */}
+                    <input
+                      type="file"
+                      onChange={handleFileUpload}
+                      className="hidden"
+                      id="file-upload"
+                      accept=".xlsx,.xls"
+                    />
+                    <label htmlFor="file-upload" className="block cursor-pointer">
+                      <div className="text-white p-6 rounded-2xl text-center font-bold text-xl transition-all hover:opacity-90 shadow-lg max-w-2xl mx-auto" style={{background: '#6B8E7F'}}>
+                        Start Helping Your Students Now →
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          if (view === 'analyzing') {
+            return (
+              <div className="min-h-screen flex items-center justify-center" style={{background: 'linear-gradient(135deg, #f0f4f3 0%, #e8f0ed 100%)'}}>
+                <div className="text-center">
+                  <div className="inline-block bg-white p-8 rounded-full shadow-2xl mb-8 animate-bounce">
+                    <Brain className="w-20 h-20 animate-pulse" style={{color: '#6B8E7F'}} />
+                  </div>
+                  <h2 className="text-4xl font-bold text-gray-900 mb-4">
+                    ✨ Analyzing Your Class...
+                  </h2>
+                  <p className="text-xl text-gray-600 mb-8">
+                    Identifying patterns, skill gaps, and creating personalized plans!
+                  </p>
+                  <div className="flex justify-center gap-2">
+                    <div className="w-3 h-3 rounded-full animate-bounce" style={{background: '#6B8E7F', animationDelay: '0ms'}}></div>
+                    <div className="w-3 h-3 rounded-full animate-bounce" style={{background: '#8BA89D', animationDelay: '150ms'}}></div>
+                    <div className="w-3 h-3 rounded-full animate-bounce" style={{background: '#A5BFB4', animationDelay: '300ms'}}></div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          // Dashboard view
+          return (
+            <div className="min-h-screen flex" style={{background: 'linear-gradient(135deg, #f0f4f3 0%, #e8f0ed 100%)'}}>
+              {/* Sidebar */}
+              <div className="w-64 bg-white p-6 flex-shrink-0 shadow-xl" style={{borderRight: '4px solid #6B8E7F'}}>
+                <div className="mb-8">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Target className="w-8 h-8" style={{color: '#6B8E7F'}} />
+                    <h2 className="text-xl font-bold text-gray-900">Insights</h2>
+                  </div>
+                  <p className="text-sm text-gray-600">3rd Grade • Fall 2024</p>
+                </div>
+
+                <nav className="space-y-2">
+                  {[
+                    { id: 'overview', label: '🏠 Overview' },
+                    { id: 'skills', label: '📊 Skills' },
+                    { id: 'students', label: '⚠️ Need Help' },
+                    { id: 'interventions', label: '✨ Action Plans' }
+                  ].map(item => (
+                    <button
+                      key={item.id}
+                      onClick={() => scrollToSection(item.id)}
+                      className={`w-full text-left px-4 py-3 rounded-xl font-semibold transition-all ${
+                        activeSection === item.id
+                          ? 'text-white shadow-lg'
+                          : 'text-gray-700 hover:bg-gray-100'
+                      }`}
+                      style={activeSection === item.id ? {background: '#6B8E7F'} : {}}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </nav>
+
+                <div className="mt-8 p-4 rounded-xl border-2" style={{background: 'linear-gradient(135deg, #e8f0ed 0%, #d4e4dc 100%)', borderColor: '#6B8E7F'}}>
+                  <p className="text-sm font-semibold text-gray-800 mb-2">🎉 Quick Win!</p>
+                  <p className="text-xs text-gray-700">
+                    Your class improved 5 points this month!
+                  </p>
+                </div>
+              </div>
+
+              {/* Main Content */}
+              <div className="flex-1 overflow-y-auto">
+                <div className="max-w-6xl mx-auto p-8">
+                  
+                  {/* Overview Section */}
+                  <div id="overview" className="mb-12">
+                    <h1 className="text-4xl font-bold text-gray-900 mb-8">
+                      Your Class Dashboard 🎯
+                    </h1>
+
+                    {/* Health Score Hero */}
+                    <div className="bg-gradient-to-br from-teal-400 to-cyan-500 rounded-3xl p-10 mb-8 text-white shadow-2xl">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-xl opacity-90 mb-2">Class Health Score</p>
+                          <h2 
+                            onClick={() => setShowTrendModal(true)}
+                            className="text-7xl font-bold mb-4 cursor-pointer hover:scale-105 transition-transform"
+                          >
+                            {classData.healthScore}%
+                          </h2>
+                          <div className="flex items-center gap-4">
+                            <button
+                              onClick={() => {
+                                setComparisonHighlight(comparisonHighlight === 'school' ? null : 'school');
+                                if (comparisonHighlight !== 'school') showToast('📊 Comparing to school average');
+                              }}
+                              className={`backdrop-blur px-4 py-2 rounded-lg transition-all cursor-pointer hover:scale-105 ${
+                                comparisonHighlight === 'school' 
+                                  ? 'bg-white/40 ring-2 ring-white shadow-lg' 
+                                  : 'bg-white/20 hover:bg-white/30'
+                              }`}
+                            >
+                              <p className="text-sm font-semibold">School Avg: {classData.schoolAverage}%</p>
+                              {comparisonHighlight === 'school' && (
+                                <p className="text-xs mt-1">↑ +{classData.healthScore - classData.schoolAverage} points above!</p>
+                              )}
+                            </button>
+                            <button
+                              onClick={() => {
+                                setComparisonHighlight(comparisonHighlight === 'national' ? null : 'national');
+                                if (comparisonHighlight !== 'national') showToast('📊 Comparing to national percentile');
+                              }}
+                              className={`backdrop-blur px-4 py-2 rounded-lg transition-all cursor-pointer hover:scale-105 ${
+                                comparisonHighlight === 'national' 
+                                  ? 'bg-white/40 ring-2 ring-white shadow-lg' 
+                                  : 'bg-white/20 hover:bg-white/30'
+                              }`}
+                            >
+                              <p className="text-sm font-semibold">National: {classData.nationalPercentile}th percentile</p>
+                              {comparisonHighlight === 'national' && (
+                                <p className="text-xs mt-1">Better than {classData.nationalPercentile}% of classes!</p>
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                        <div className="text-8xl">💚</div>
+                      </div>
+                      <p className="mt-6 text-lg opacity-90">
+                        {comparisonHighlight === 'national' 
+                          ? "Good progress! While you're in the 68th percentile nationally, there's room to help more students reach their full potential."
+                          : "You're doing great! Your class is performing above average. Let's help the students who need extra support."
+                        }
+                      </p>
+                    </div>
+
+                    {/* Key Metrics Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                      {/* Students Need Help */}
+                      <button 
+                        onClick={() => setMetricModal('students')}
+                        className="bg-white rounded-2xl p-6 border-4 border-sage-200 shadow-lg hover:shadow-xl hover:scale-105 transition-all cursor-pointer text-left"
+                      >
+                        <div className="flex items-center justify-between mb-4">
+                          <UserCheck className="w-10 h-10 text-sage-600" />
+                          <div className="text-3xl font-bold text-sage-600">{classData.studentsNeedingHelp}</div>
+                        </div>
+                        <p className="font-semibold text-gray-800">Students Need Help</p>
+                        <p className="text-sm text-gray-600 mt-1">Click to view details →</p>
+                      </button>
+
+                      {/* Most Missed Skill */}
+                      <button 
+                        onClick={() => setMetricModal('skill')}
+                        className="bg-white rounded-2xl p-6 border-4 border-sage-200 shadow-lg hover:shadow-xl hover:scale-105 transition-all cursor-pointer text-left"
+                      >
+                        <div className="flex items-center justify-between mb-4">
+                          <Target className="w-10 h-10 text-sage-600" />
+                          <div className="text-3xl font-bold text-sage-600">4</div>
+                        </div>
+                        <p className="font-semibold text-gray-800">Most Missed Skill</p>
+                        <p className="text-sm text-gray-600 mt-1">{classData.mostMissedSkill} →</p>
+                      </button>
+
+                      {/* vs School Average */}
+                      <button 
+                        onClick={() => setMetricModal('comparison')}
+                        className="bg-white rounded-2xl p-6 border-4 border-sage-200 shadow-lg hover:shadow-xl hover:scale-105 transition-all cursor-pointer text-left"
+                      >
+                        <div className="flex items-center justify-between mb-4">
+                          <TrendingUp className="w-10 h-10 text-sage-600" />
+                          <div className="text-3xl font-bold text-sage-600">+5%</div>
+                        </div>
+                        <p className="font-semibold text-gray-800">vs School Average</p>
+                        <p className="text-sm text-gray-600 mt-1">Click for details →</p>
+                      </button>
+
+                      {/* Total Students */}
+                      <button 
+                        onClick={() => setMetricModal('roster')}
+                        className="bg-white rounded-2xl p-6 border-4 border-sage-200 shadow-lg hover:shadow-xl hover:scale-105 transition-all cursor-pointer text-left"
+                      >
+                        <div className="flex items-center justify-between mb-4">
+                          <Users className="w-10 h-10 text-sage-600" />
+                          <div className="text-3xl font-bold text-sage-600">{classData.classSize}</div>
+                        </div>
+                        <p className="font-semibold text-gray-800">Total Students</p>
+                        <p className="text-sm text-gray-600 mt-1">Click to see breakdown →</p>
+                      </button>
+                    </div>
+
+                    {/* What to Do Next */}
+                    <div className="bg-gradient-to-br from-sage-50 to-sage-100 rounded-2xl p-8 border-4 border-sage-200 shadow-lg">
+                      <h3 className="text-2xl font-bold text-gray-900 mb-4">🎯 What to Do Next</h3>
+                      <div className="space-y-3">
+                        <button 
+                          onClick={() => scrollToSection('interventions')}
+                          className="w-full text-left flex items-start gap-3 bg-white p-4 rounded-xl hover:shadow-lg transition-all cursor-pointer"
+                        >
+                          <CheckCircle className="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" />
+                          <div>
+                            <p className="font-semibold text-gray-800">Start fraction small group with Harper & Noah →</p>
+                            <p className="text-sm text-gray-600">These 2 students are struggling with basic fraction concepts</p>
+                          </div>
+                        </button>
+                        <button 
+                          onClick={() => scrollToSection('interventions')}
+                          className="w-full text-left flex items-start gap-3 bg-white p-4 rounded-xl hover:shadow-lg transition-all cursor-pointer"
+                        >
+                          <Clock className="w-6 h-6 text-sage-600 flex-shrink-0 mt-0.5" />
+                          <div>
+                            <p className="font-semibold text-gray-800">Schedule reading comprehension practice with Mia & Liam →</p>
+                            <p className="text-sm text-gray-600">Focus on finding evidence in text</p>
+                          </div>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Skills Section */}
+                  <div id="skills" className="mb-12">
+                    <div className="flex items-center justify-between mb-6">
+                      <h2 className="text-3xl font-bold text-gray-900">📊 Skills Breakdown</h2>
+                      <p className="text-sm text-gray-600 italic">💡 Drag to reorder by priority</p>
+                    </div>
+                    
+                    <div className="bg-white rounded-2xl p-8 border-4 border-sage-200 shadow-lg">
+                      <p className="text-gray-600 mb-6">
+                        Click any skill to see which students are in each category. Green = Mastered, Yellow = Partial, Red = Struggling
+                      </p>
+                      
+                      <div className="space-y-6">
+                        {skillOrder.map((originalIdx, displayIdx) => {
+                          const skill = skills[originalIdx];
+                          const isExpanded = expandedSkill === originalIdx;
+                          
+                          return (
+                          <div 
+                            key={originalIdx}
+                            draggable
+                            onDragStart={() => handleDragStart(displayIdx)}
+                            onDragOver={handleDragOver}
+                            onDrop={() => handleDrop(displayIdx)}
+                            className={`cursor-move transition-all ${draggedSkill === displayIdx ? 'opacity-50' : 'opacity-100'}`}
+                          >
+                            <div 
+                              onClick={() => setExpandedSkill(isExpanded ? null : originalIdx)}
+                              className="cursor-pointer hover:bg-gray-50 p-4 rounded-xl transition-all"
+                            >
+                              <div className="flex items-center justify-between mb-2">
+                                <div className="flex items-center gap-3">
+                                  <span className="text-gray-400 font-mono text-sm">≡</span>
+                                  <p className="font-semibold text-gray-800">{skill.name}</p>
+                                  {isExpanded && <span className="text-xs text-sage-600 font-semibold">▼ Expanded</span>}
+                                </div>
+                                <p className="text-sm text-gray-600">
+                                  {skill.mastered} mastered • {skill.struggling} struggling
+                                </p>
+                              </div>
+                              <div className="flex gap-1 h-8">
+                                <div 
+                                  className="bg-sage-500 rounded-l-lg flex items-center justify-center text-white text-sm font-semibold hover:bg-sage-600 transition-colors"
+                                  style={{ width: `${(skill.mastered / 20) * 100}%` }}
+                                >
+                                  {skill.mastered > 0 && (
+                                    <span className={skill.mastered < 5 ? 'text-xs' : ''}>{skill.mastered}</span>
+                                  )}
+                                </div>
+                                <div 
+                                  className="bg-yellow-300 flex items-center justify-center text-gray-700 text-sm font-semibold hover:bg-yellow-400 transition-colors"
+                                  style={{ width: `${(skill.partial / 20) * 100}%` }}
+                                >
+                                  {skill.partial > 0 && (
+                                    <span className={skill.partial < 5 ? 'text-xs' : ''}>{skill.partial}</span>
+                                  )}
+                                </div>
+                                <div 
+                                  className="bg-red-400 rounded-r-lg flex items-center justify-center text-white text-sm font-semibold hover:bg-red-500 transition-colors"
+                                  style={{ width: `${(skill.struggling / 20) * 100}%` }}
+                                >
+                                  {skill.struggling > 0 && (
+                                    <span className={skill.struggling < 5 ? 'text-xs' : ''}>{skill.struggling}</span>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Expanded Details */}
+                            {isExpanded && (
+                              <div className="mt-4 bg-gradient-to-br from-sage-50 to-sage-100 p-6 rounded-xl border-2 border-sage-300 space-y-4">
+                                {/* Mastered Students */}
+                                <div>
+                                  <div className="flex items-center gap-2 mb-3">
+                                    <div className="w-4 h-4 bg-sage-500 rounded"></div>
+                                    <h4 className="font-bold text-gray-900">Mastered ({skill.mastered} students)</h4>
+                                  </div>
+                                  <div className="flex flex-wrap gap-2">
+                                    {skill.masteredStudents.map((student, sidx) => (
+                                      <span key={sidx} className="bg-sage-100 text-sage-800 px-3 py-1 rounded-full text-sm font-medium">
+                                        {student}
+                                      </span>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                {/* Partial Students */}
+                                <div>
+                                  <div className="flex items-center gap-2 mb-3">
+                                    <div className="w-4 h-4 bg-yellow-300 rounded"></div>
+                                    <h4 className="font-bold text-gray-900">Partial Mastery ({skill.partial} students)</h4>
+                                  </div>
+                                  <div className="flex flex-wrap gap-2">
+                                    {skill.partialStudents.map((student, sidx) => (
+                                      <span key={sidx} className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-medium">
+                                        {student}
+                                      </span>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                {/* Struggling Students */}
+                                <div>
+                                  <div className="flex items-center gap-2 mb-3">
+                                    <div className="w-4 h-4 bg-red-400 rounded"></div>
+                                    <h4 className="font-bold text-gray-900">Struggling ({skill.struggling} students)</h4>
+                                  </div>
+                                  <div className="flex flex-wrap gap-2">
+                                    {skill.strugglingStudents.map((student, sidx) => (
+                                      <span key={sidx} className="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-medium">
+                                        {student}
+                                      </span>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                <div className="pt-4 border-t-2 border-sage-200">
+                                  <p className="text-sm text-gray-600 italic">
+                                    💡 Click the skill name again to collapse this view
+                                  </p>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )})}
+                      </div>
+                    </div>
+
+                    {/* Misconceptions */}
+                    <div className="mt-6 bg-gradient-to-br from-purple-100 to-pink-100 rounded-2xl p-8 border-4 border-sage-300 shadow-lg">
+                      <div className="flex items-center gap-3 mb-4">
+                        <Brain className="w-8 h-8 text-sage-700" />
+                        <h3 className="text-2xl font-bold text-gray-900">🧩 Common Misconceptions Detected</h3>
+                      </div>
+                      <div className="space-y-4">
+                        <div className="bg-white p-6 rounded-xl">
+                          <p className="font-bold text-gray-900 mb-2">Math: Fractions</p>
+                          <p className="text-gray-700 mb-3">
+                            <span className="font-semibold text-red-600">4 students</span> are confusing denominators with multiplication. 
+                            They're treating fractions like whole number operations.
+                          </p>
+                          <p className="text-sm text-gray-600 italic">
+                            💡 Common error: "1/2 + 1/3 = 2/5" (adding numerators and denominators separately)
+                          </p>
+                        </div>
+                        <div className="bg-white p-6 rounded-xl">
+                          <p className="font-bold text-gray-900 mb-2">Reading: Text Evidence</p>
+                          <p className="text-gray-700 mb-3">
+                            <span className="font-semibold text-orange-600">3 students</span> are relying on prior knowledge instead of citing evidence from passages.
+                          </p>
+                          <p className="text-sm text-gray-600 italic">
+                            💡 Pattern: Answers are logical but not supported by the text
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Grade Distribution & Trends Charts */}
+                    <div className="mt-6 grid md:grid-cols-2 gap-6">
+                      {/* Grade Distribution Pie Chart */}
+                      <div className="bg-white rounded-2xl p-8 shadow-lg" style={{border: '4px solid #d4e4dc'}}>
+                        <h3 className="text-2xl font-bold text-gray-900 mb-6">📊 Grade Distribution</h3>
+                        <div className="flex items-center justify-center mb-6">
+                          <div className="relative w-64 h-64">
+                            {/* Simple Donut Chart */}
+                            <svg viewBox="0 0 200 200" className="transform -rotate-90">
+                              <circle cx="100" cy="100" r="80" fill="none" stroke="#10b981" strokeWidth="40" strokeDasharray="150.8 351.86" />
+                              <circle cx="100" cy="100" r="80" fill="none" stroke="#fbbf24" strokeWidth="40" strokeDasharray="125.66 376.99" strokeDashoffset="-150.8" />
+                              <circle cx="100" cy="100" r="80" fill="none" stroke="#f59e0b" strokeWidth="40" strokeDasharray="31.42 470.24" strokeDashoffset="-276.46" />
+                              <circle cx="100" cy="100" r="80" fill="none" stroke="#ef4444" strokeWidth="40" strokeDasharray="47.12 454.53" strokeDashoffset="-307.88" />
+                              <circle cx="100" cy="100" r="80" fill="none" stroke="#dc2626" strokeWidth="40" strokeDasharray="15.71 485.95" strokeDashoffset="-355" />
+                            </svg>
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <div className="text-center">
+                                <div className="text-4xl font-bold text-gray-900">{classData.classSize}</div>
+                                <div className="text-sm text-gray-600">Students</div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <div className="w-4 h-4 rounded" style={{background: '#10b981'}}></div>
+                              <span className="text-sm font-medium text-gray-700">A grades</span>
+                            </div>
+                            <span className="text-sm font-bold text-gray-900">{classData.gradeDistribution.A} ({Math.round(classData.gradeDistribution.A/classData.classSize*100)}%)</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <div className="w-4 h-4 rounded" style={{background: '#fbbf24'}}></div>
+                              <span className="text-sm font-medium text-gray-700">B grades</span>
+                            </div>
+                            <span className="text-sm font-bold text-gray-900">{classData.gradeDistribution.B} ({Math.round(classData.gradeDistribution.B/classData.classSize*100)}%)</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <div className="w-4 h-4 rounded" style={{background: '#f59e0b'}}></div>
+                              <span className="text-sm font-medium text-gray-700">C grades</span>
+                            </div>
+                            <span className="text-sm font-bold text-gray-900">{classData.gradeDistribution.C} ({Math.round(classData.gradeDistribution.C/classData.classSize*100)}%)</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <div className="w-4 h-4 rounded" style={{background: '#ef4444'}}></div>
+                              <span className="text-sm font-medium text-gray-700">D grades</span>
+                            </div>
+                            <span className="text-sm font-bold text-gray-900">{classData.gradeDistribution.D} ({Math.round(classData.gradeDistribution.D/classData.classSize*100)}%)</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <div className="w-4 h-4 rounded" style={{background: '#dc2626'}}></div>
+                              <span className="text-sm font-medium text-gray-700">F grades</span>
+                            </div>
+                            <span className="text-sm font-bold text-gray-900">{classData.gradeDistribution.F} ({Math.round(classData.gradeDistribution.F/classData.classSize*100)}%)</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Class Performance Trend */}
+                      <div className="bg-white rounded-2xl p-8 shadow-lg" style={{border: '4px solid #d4e4dc'}}>
+                        <h3 className="text-2xl font-bold text-gray-900 mb-6">📈 Performance Trend</h3>
+                        <div className="mb-4">
+                          <div className="flex items-center gap-2 mb-2">
+                            <TrendingUp className="w-5 h-5" style={{color: '#6B8E7F'}} />
+                            <span className="text-sm font-semibold" style={{color: '#6B8E7F'}}>+6 points improvement</span>
+                          </div>
+                          <p className="text-sm text-gray-600">Your class has been steadily improving over the past month</p>
+                        </div>
+                        <div className="relative h-48">
+                          <svg viewBox="0 0 400 180" className="w-full h-full">
+                            {/* Grid lines */}
+                            <line x1="40" y1="20" x2="40" y2="160" stroke="#e5e7eb" strokeWidth="2"/>
+                            <line x1="40" y1="160" x2="380" y2="160" stroke="#e5e7eb" strokeWidth="2"/>
+                            
+                            {/* Y-axis labels */}
+                            <text x="25" y="25" fill="#9ca3af" fontSize="12">80</text>
+                            <text x="25" y="60" fill="#9ca3af" fontSize="12">75</text>
+                            <text x="25" y="95" fill="#9ca3af" fontSize="12">70</text>
+                            <text x="25" y="130" fill="#9ca3af" fontSize="12">65</text>
+                            <text x="25" y="165" fill="#9ca3af" fontSize="12">60</text>
+                            
+                            {/* Trend line */}
+                            <polyline
+                              points="80,100 160,80 240,60 320,40"
+                              fill="none"
+                              stroke="#6B8E7F"
+                              strokeWidth="3"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                            
+                            {/* Data points */}
+                            <circle cx="80" cy="100" r="6" fill="#6B8E7F"/>
+                            <circle cx="160" cy="80" r="6" fill="#6B8E7F"/>
+                            <circle cx="240" cy="60" r="6" fill="#6B8E7F"/>
+                            <circle cx="320" cy="40" r="6" fill="#6B8E7F"/>
+                            
+                            {/* X-axis labels */}
+                            <text x="60" y="175" fill="#9ca3af" fontSize="12">Week 1</text>
+                            <text x="140" y="175" fill="#9ca3af" fontSize="12">Week 2</text>
+                            <text x="220" y="175" fill="#9ca3af" fontSize="12">Week 3</text>
+                            <text x="300" y="175" fill="#9ca3af" fontSize="12">Week 4</text>
+                          </svg>
+                        </div>
+                        <div className="mt-4 pt-4 border-t border-gray-200">
+                          <div className="grid grid-cols-4 gap-2 text-center">
+                            {classData.weeklyTrend.map((week, idx) => (
+                              <div key={idx}>
+                                <div className="text-xs text-gray-500">{week.week}</div>
+                                <div className="text-lg font-bold text-gray-900">{week.score}%</div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Students Needing Help */}
+                  <div id="students" className="mb-12">
+                    <div className="flex items-center justify-between mb-6">
+                      <h2 className="text-3xl font-bold text-gray-900">⚠️ Students Needing Support</h2>
+                      <button 
+                        onClick={() => setShowEmailModal(true)}
+                        className="flex items-center gap-2 px-4 py-2 rounded-lg text-white font-semibold shadow-lg hover:opacity-90 transition-all"
+                        style={{background: '#6B8E7F'}}
+                      >
+                        <Mail className="w-5 h-5" />
+                        Email Parents
+                      </button>
+                    </div>
+
+                    {/* Search and Filter */}
+                    <div className="bg-white rounded-2xl p-6 shadow-lg mb-6" style={{border: '4px solid #d4e4dc'}}>
+                      <div className="grid md:grid-cols-2 gap-4">
+                        {/* Search */}
+                        <div className="relative">
+                          <Search className="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                          <input
+                            type="text"
+                            placeholder="Search by student name..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-lg focus:border-sage-500 focus:outline-none"
+                          />
+                        </div>
+
+                        {/* Filter */}
+                        <div className="relative">
+                          <Filter className="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                          <select
+                            value={filterLevel}
+                            onChange={(e) => setFilterLevel(e.target.value)}
+                            className="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-lg focus:border-sage-500 focus:outline-none appearance-none bg-white"
+                          >
+                            <option value="all">All Priority Levels</option>
+                            <option value="high">High Priority Only</option>
+                            <option value="medium">Medium Priority Only</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid gap-6">
+                      {atRiskStudents
+                        .filter(student => {
+                          const matchesSearch = student.name.toLowerCase().includes(searchTerm.toLowerCase());
+                          const matchesFilter = filterLevel === 'all' || student.urgency === filterLevel;
+                          return matchesSearch && matchesFilter;
+                        })
+                        .length === 0 ? (
+                          <div className="bg-white rounded-2xl p-12 text-center shadow-lg" style={{border: '4px solid #d4e4dc'}}>
+                            <div className="text-6xl mb-4">🔍</div>
+                            <h3 className="text-2xl font-bold text-gray-900 mb-2">No Students Found</h3>
+                            <p className="text-gray-600">
+                              Try adjusting your search or filter criteria
+                            </p>
+                          </div>
+                        ) : atRiskStudents
+                        .filter(student => {
+                          const matchesSearch = student.name.toLowerCase().includes(searchTerm.toLowerCase());
+                          const matchesFilter = filterLevel === 'all' || student.urgency === filterLevel;
+                          return matchesSearch && matchesFilter;
+                        })
+                        .map((student, idx) => (
+                        <div 
+                          key={idx}
+                          className={`bg-white rounded-2xl p-6 border-4 shadow-lg cursor-pointer hover:shadow-2xl transition-all ${
+                            student.urgency === 'high' ? 'border-sage-200' : 'border-sage-200'
+                          }`}
+                          onClick={() => setSelectedStudent(student)}
+                        >
+                          <div className="flex items-center justify-between mb-4">
+                            <div className="flex items-center gap-4">
+                              <div className={`w-16 h-16 rounded-full flex items-center justify-center text-2xl font-bold ${
+                                student.urgency === 'high' ? 'bg-sage-100 text-sage-700' : 'bg-sage-100 text-sage-700'
+                              }`}>
+                                {student.avgGrade}
+                              </div>
+                              <div>
+                                <h3 className="text-xl font-bold text-gray-900">{student.name}</h3>
+                                <div className="flex items-center gap-2 mt-1">
+                                  {getTrendIcon(student.trend)}
+                                  <p className="text-sm text-gray-600 capitalize">{student.trend}</p>
+                                </div>
+                              </div>
+                            </div>
+                            <div className={`px-4 py-2 rounded-full font-bold ${
+                              student.urgency === 'high' 
+                                ? 'bg-sage-100 text-sage-800' 
+                                : 'bg-sage-100 text-sage-800'
+                            }`}>
+                              {student.urgency === 'high' ? '🚨 High Priority' : '⚠️ Medium Priority'}
+                            </div>
+                          </div>
+
+                          <div className="space-y-3">
+                            <div className="bg-gray-50 p-4 rounded-xl">
+                              <p className="text-sm font-semibold text-gray-700 mb-1">Primary Issue:</p>
+                              <p className="text-gray-900 font-medium">{student.primaryIssue}</p>
+                            </div>
+                            <div className="bg-sage-50 p-4 rounded-xl border-2 border-sage-200">
+                              <p className="text-sm font-semibold text-sage-800 mb-1">🧩 Specific Misconception:</p>
+                              <p className="text-gray-800">{student.specificMisconception}</p>
+                            </div>
+                          </div>
+
+                          <button 
+                            className="w-full mt-4 text-white py-3 rounded-xl font-bold transition-all shadow-lg hover:shadow-xl hover:opacity-90"
+                            style={{background: '#6B8E7F'}}
+                          >
+                            View Personalized Plan →
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Interventions */}
+                  <div id="interventions" className="mb-12">
+                    <h2 className="text-3xl font-bold text-gray-900 mb-6">✨ Recommended Action Plans</h2>
+
+                    <div className="space-y-6">
+                      {interventions.map((intervention, idx) => {
+                        const isStarted = startedPlans.includes(intervention.title);
+                        const progress = planProgress[intervention.title];
+                        const progressPercent = isStarted ? getProgressPercentage(intervention.title) : 0;
+                        
+                        return (
+                        <div 
+                          key={idx}
+                          className={`bg-white rounded-2xl p-8 border-4 shadow-lg transition-all ${
+                            intervention.priority === 'high' ? 'border-sage-300' : 'border-sage-200'
+                          } ${isStarted ? 'ring-4 ring-sage-200' : ''}`}
+                        >
+                          <div className="flex items-start justify-between mb-4">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-3 mb-2">
+                                <h3 className="text-2xl font-bold text-gray-900">{intervention.title}</h3>
+                                {isStarted && (
+                                  <span className="px-3 py-1 rounded-full text-sm font-bold text-white" style={{background: '#6B8E7F'}}>
+                                    In Progress
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-gray-600">Target Skill: {intervention.skill}</p>
+                              {isStarted && progress && (
+                                <p className="text-sm text-gray-500 mt-1">Started: {progress.started}</p>
+                              )}
+                            </div>
+                            <div className={`px-4 py-2 rounded-full font-bold ${
+                              intervention.priority === 'high' 
+                                ? 'bg-sage-100 text-sage-800' 
+                                : 'bg-yellow-100 text-yellow-700'
+                            }`}>
+                              {intervention.priority === 'high' ? '🔥 High' : '⭐ Medium'} Priority
+                            </div>
+                          </div>
+
+                          {/* Progress Bar (shown when started) */}
+                          {isStarted && (
+                            <div className="mb-6">
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm font-semibold text-gray-700">Overall Progress</span>
+                                <span className="text-sm font-bold" style={{color: '#6B8E7F'}}>{progressPercent}% Complete</span>
+                              </div>
+                              <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+                                <div 
+                                  className="h-full transition-all duration-500 rounded-full"
+                                  style={{
+                                    width: `${progressPercent}%`,
+                                    background: progressPercent === 100 ? '#10b981' : '#6B8E7F'
+                                  }}
+                                ></div>
+                              </div>
+                            </div>
+                          )}
+
+                          <div className="grid md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                              <p className="font-semibold text-gray-800 mb-2">👥 Students:</p>
+                              <div className="flex flex-wrap gap-2">
+                                {intervention.students.map((student, sidx) => (
+                                  <span key={sidx} className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
+                                    {student}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                            <div>
+                              <p className="font-semibold text-gray-800 mb-2">⏱️ Duration:</p>
+                              <p className="text-gray-700">{intervention.duration}</p>
+                            </div>
+                          </div>
+
+                          <div className="bg-gradient-to-br from-sage-50 to-sage-100 p-6 rounded-xl border-2 border-sage-200">
+                            <p className="font-semibold text-gray-800 mb-3">
+                              {isStarted ? '✓ Activity Checklist:' : '📝 Suggested Activities:'}
+                            </p>
+                            {isStarted ? (
+                              <div className="space-y-3">
+                                {intervention.activities.map((activity, aidx) => {
+                                  const isCompleted = progress?.completedActivities.includes(aidx);
+                                  return (
+                                    <label 
+                                      key={aidx} 
+                                      className="flex items-start gap-3 p-3 bg-white rounded-lg cursor-pointer hover:shadow-md transition-all"
+                                    >
+                                      <input
+                                        type="checkbox"
+                                        checked={isCompleted}
+                                        onChange={() => toggleActivity(intervention.title, aidx)}
+                                        className="mt-1 w-5 h-5 rounded border-2 border-sage-300 text-sage-600 focus:ring-sage-500 cursor-pointer"
+                                        style={{accentColor: '#6B8E7F'}}
+                                      />
+                                      <div className="flex-1">
+                                        <span className={`font-medium ${isCompleted ? 'line-through text-gray-500' : 'text-gray-700'}`}>
+                                          {activity}
+                                        </span>
+                                        {isCompleted && (
+                                          <span className="ml-2 text-xs font-semibold text-green-600">✓ Done</span>
+                                        )}
+                                      </div>
+                                    </label>
+                                  );
+                                })}
+                              </div>
+                            ) : (
+                              <ol className="space-y-2">
+                                {intervention.activities.map((activity, aidx) => (
+                                  <li key={aidx} className="flex items-start gap-2">
+                                    <span className="font-bold text-sage-700">{aidx + 1}.</span>
+                                    <span className="text-gray-700">{activity}</span>
+                                  </li>
+                                ))}
+                              </ol>
+                            )}
+                          </div>
+
+                          <div className="mt-6 flex gap-3">
+                            <button 
+                              onClick={() => handleStartPlan(intervention.title, intervention.activities)}
+                              disabled={startedPlans.includes(intervention.title)}
+                              className={`flex-1 text-white py-3 rounded-xl font-bold transition-all shadow-lg ${
+                                startedPlans.includes(intervention.title) 
+                                  ? 'opacity-50 cursor-not-allowed' 
+                                  : 'hover:opacity-90'
+                              }`}
+                              style={{background: '#6B8E7F'}}
+                            >
+                              {startedPlans.includes(intervention.title) ? (
+                                <span className="flex items-center justify-center gap-2">
+                                  <CheckCircle className="w-5 h-5" />
+                                  Plan Started - Track Progress Above
+                                </span>
+                              ) : (
+                                'Start This Plan! 🚀'
+                              )}
+                            </button>
+                            <button 
+                              onClick={() => {
+                                const planDetails = `${intervention.title}\n\nStudents: ${intervention.students.join(', ')}\nDuration: ${intervention.duration}\n\nActivities:\n${intervention.activities.map((a, i) => `${i+1}. ${a}`).join('\n')}`;
+                                const blob = new Blob([planDetails], { type: 'text/plain' });
+                                const url = window.URL.createObjectURL(blob);
+                                const a = document.createElement('a');
+                                a.href = url;
+                                a.download = `${intervention.title.replace(/[^a-z0-9]/gi, '-').toLowerCase()}.txt`;
+                                document.body.appendChild(a);
+                                a.click();
+                                document.body.removeChild(a);
+                                window.URL.revokeObjectURL(url);
+                                showToast('📥 Plan downloaded!');
+                              }}
+                              className="px-6 bg-white border-2 border-gray-300 text-gray-700 py-3 rounded-xl font-semibold hover:border-gray-400 transition-all"
+                            >
+                              <Download className="w-5 h-5" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Export Section */}
+                  <div className="bg-gradient-to-br from-sage-50 to-sage-100 rounded-2xl p-8 border-4 border-sage-300 shadow-lg">
+                    <h3 className="text-2xl font-bold text-gray-900 mb-4">📤 Share Your Insights</h3>
+                    <p className="text-gray-700 mb-6">
+                      Export this report to share with other teachers, parents, or administrators.
+                    </p>
+                    <div className="flex gap-4">
+                      <button 
+                        onClick={handleDownloadReport}
+                        className="bg-sage-600 text-white px-8 py-4 rounded-xl font-bold hover:bg-sage-700 transition-all shadow-lg flex items-center gap-2"
+                      >
+                        <Download className="w-5 h-5" />
+                        Download Full Report (PDF)
+                      </button>
+                      <button 
+                        onClick={() => setShowEmailModal(true)}
+                        className="bg-white border-2 text-gray-700 px-8 py-4 rounded-xl font-bold transition-all flex items-center gap-2" 
+                        style={{borderColor: '#6B8E7F', color: '#6B8E7F'}}
+                      >
+                        <Mail className="w-5 h-5" />
+                        Email to Parents
+                      </button>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              {/* Student Detail Modal */}
+              {selectedStudent && (
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50" onClick={() => setSelectedStudent(null)}>
+                  <div className="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                    <div className="sticky top-0 text-white p-6 rounded-t-3xl" style={{background: '#6B8E7F'}}>
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h2 className="text-2xl font-bold mb-1">{selectedStudent.name}</h2>
+                          <p className="text-base opacity-90">Personalized Support Plan</p>
+                        </div>
+                        <button onClick={() => setSelectedStudent(null)} className="bg-white/20 hover:bg-white/30 p-2 rounded-full transition-all">
+                          <X className="w-6 h-6" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="p-6 space-y-4">
+                      <div className="bg-gray-50 p-4 rounded-xl border-2 border-gray-200">
+                        <h3 className="text-lg font-bold text-gray-900 mb-3">📊 Current Status</h3>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <p className="text-sm text-gray-600 mb-1">Average Grade</p>
+                            <p className="text-3xl font-bold text-orange-600">{selectedStudent.avgGrade}</p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-gray-600 mb-1">Trend</p>
+                            <div className="flex items-center gap-2">
+                              {getTrendIcon(selectedStudent.trend)}
+                              <p className="text-xl font-semibold capitalize text-gray-800">{selectedStudent.trend}</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-red-50 p-6 rounded-2xl border-2 border-red-200">
+                        <h3 className="text-xl font-bold text-red-900 mb-3">⚠️ What's the Challenge?</h3>
+                        <p className="text-gray-800 font-medium mb-3">{selectedStudent.primaryIssue}</p>
+                        <div className="bg-white p-4 rounded-xl">
+                          <p className="text-sm font-semibold text-sage-800 mb-2">🧩 Specific Misconception:</p>
+                          <p className="text-gray-800">{selectedStudent.specificMisconception}</p>
+                        </div>
+                      </div>
+
+                      <div className="bg-gradient-to-br from-sage-50 to-sage-100 p-6 rounded-2xl border-2 border-sage-200">
+                        <h3 className="text-xl font-bold text-sage-900 mb-4">✨ How We'll Help</h3>
+                        
+                        <div className="space-y-4">
+                          <div className="bg-white p-4 rounded-xl">
+                            <p className="font-semibold text-gray-900 mb-2">1️⃣ Small Group Instruction</p>
+                            <p className="text-gray-700">Daily 15-20 minute focused sessions on {selectedStudent.primaryIssue}</p>
+                          </div>
+                          
+                          <div className="bg-white p-4 rounded-xl">
+                            <p className="font-semibold text-gray-900 mb-2">2️⃣ Visual Learning Tools</p>
+                            <p className="text-gray-700">Use manipulatives and diagrams to build concrete understanding</p>
+                          </div>
+                          
+                          <div className="bg-white p-4 rounded-xl">
+                            <p className="font-semibold text-gray-900 mb-2">3️⃣ Practice with Feedback</p>
+                            <p className="text-gray-700">Scaffolded worksheets with immediate correction and explanation</p>
+                          </div>
+
+                          <div className="bg-white p-4 rounded-xl">
+                            <p className="font-semibold text-gray-900 mb-2">4️⃣ Progress Monitoring</p>
+                            <p className="text-gray-700">Weekly check-ins to track improvement and adjust approach</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-green-50 p-6 rounded-2xl border-2 border-green-200">
+                        <h3 className="text-xl font-bold text-green-900 mb-3">🎯 Expected Outcome</h3>
+                        <p className="text-gray-800">
+                          With 2-3 weeks of focused intervention, {selectedStudent.name.split(' ')[0]} should show improvement 
+                          in understanding core concepts and be able to work more independently.
+                        </p>
+                      </div>
+
+                      <button 
+                        onClick={() => setSelectedStudent(null)}
+                        className="w-full text-white py-4 rounded-xl font-bold text-lg transition-all shadow-lg hover:shadow-xl hover:opacity-90"
+                        style={{background: '#6B8E7F'}}
+                      >
+                        Got It! Let's Do This 🚀
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Trend Modal */}
+              {showTrendModal && (
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50" onClick={() => setShowTrendModal(false)}>
+                  <div className="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                    <div className="sticky top-0 text-white p-8 rounded-t-3xl" style={{background: 'linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%)'}}>
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h2 className="text-3xl font-bold mb-2">📈 Class Performance Trend</h2>
+                          <p className="text-lg opacity-90">4-week progress overview</p>
+                        </div>
+                        <button onClick={() => setShowTrendModal(false)} className="bg-white/20 hover:bg-white/30 p-2 rounded-full transition-all">
+                          <X className="w-6 h-6" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="p-8 space-y-6">
+                      {/* Current Score */}
+                      <div className="bg-gradient-to-br from-teal-50 to-cyan-50 p-6 rounded-2xl border-2 border-teal-200">
+                        <p className="text-sm text-gray-600 mb-2">Current Health Score</p>
+                        <div className="flex items-end gap-4">
+                          <h3 className="text-6xl font-bold text-teal-600">{classData.healthScore}%</h3>
+                          <div className="mb-2">
+                            <div className="flex items-center gap-2 text-green-600">
+                              <TrendingUp className="w-5 h-5" />
+                              <span className="font-bold text-lg">+6 points</span>
+                            </div>
+                            <p className="text-sm text-gray-600">from Week 1</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Trend Chart */}
+                      <div className="bg-white p-6 rounded-2xl border-2 border-gray-200">
+                        <h4 className="text-xl font-bold text-gray-900 mb-6">Weekly Progress</h4>
+                        <div className="relative h-64">
+                          <svg viewBox="0 0 400 200" className="w-full h-full">
+                            {/* Grid lines */}
+                            <line x1="40" y1="20" x2="40" y2="180" stroke="#e5e7eb" strokeWidth="2"/>
+                            <line x1="40" y1="180" x2="380" y2="180" stroke="#e5e7eb" strokeWidth="2"/>
+                            
+                            {/* Horizontal grid */}
+                            <line x1="40" y1="60" x2="380" y2="60" stroke="#f3f4f6" strokeWidth="1" strokeDasharray="4"/>
+                            <line x1="40" y1="100" x2="380" y2="100" stroke="#f3f4f6" strokeWidth="1" strokeDasharray="4"/>
+                            <line x1="40" y1="140" x2="380" y2="140" stroke="#f3f4f6" strokeWidth="1" strokeDasharray="4"/>
+                            
+                            {/* Y-axis labels */}
+                            <text x="20" y="25" fill="#9ca3af" fontSize="14">85</text>
+                            <text x="20" y="65" fill="#9ca3af" fontSize="14">80</text>
+                            <text x="20" y="105" fill="#9ca3af" fontSize="14">75</text>
+                            <text x="20" y="145" fill="#9ca3af" fontSize="14">70</text>
+                            <text x="20" y="185" fill="#9ca3af" fontSize="14">65</text>
+                            
+                            {/* Area under curve */}
+                            <path
+                              d="M 80,120 L 160,100 L 240,80 L 320,60 L 320,180 L 80,180 Z"
+                              fill="url(#gradient)"
+                              opacity="0.3"
+                            />
+                            
+                            {/* Gradient definition */}
+                            <defs>
+                              <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style={{stopColor: '#14b8a6', stopOpacity: 1}} />
+                                <stop offset="100%" style={{stopColor: '#14b8a6', stopOpacity: 0}} />
+                              </linearGradient>
+                            </defs>
+                            
+                            {/* Trend line */}
+                            <polyline
+                              points="80,120 160,100 240,80 320,60"
+                              fill="none"
+                              stroke="#14b8a6"
+                              strokeWidth="4"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                            
+                            {/* Data points */}
+                            <circle cx="80" cy="120" r="8" fill="#14b8a6" stroke="white" strokeWidth="3"/>
+                            <circle cx="160" cy="100" r="8" fill="#14b8a6" stroke="white" strokeWidth="3"/>
+                            <circle cx="240" cy="80" r="8" fill="#14b8a6" stroke="white" strokeWidth="3"/>
+                            <circle cx="320" cy="60" r="8" fill="#14b8a6" stroke="white" strokeWidth="3"/>
+                            
+                            {/* X-axis labels */}
+                            <text x="65" y="195" fill="#9ca3af" fontSize="13">Week 1</text>
+                            <text x="145" y="195" fill="#9ca3af" fontSize="13">Week 2</text>
+                            <text x="225" y="195" fill="#9ca3af" fontSize="13">Week 3</text>
+                            <text x="305" y="195" fill="#9ca3af" fontSize="13">Week 4</text>
+                          </svg>
+                        </div>
+                      </div>
+
+                      {/* Weekly Breakdown */}
+                      <div className="grid grid-cols-4 gap-4">
+                        {classData.weeklyTrend.map((week, idx) => (
+                          <div key={idx} className="bg-gradient-to-br from-gray-50 to-gray-100 p-4 rounded-xl border-2 border-gray-200 text-center">
+                            <p className="text-sm text-gray-600 mb-1">{week.week}</p>
+                            <p className="text-3xl font-bold text-teal-600">{week.score}%</p>
+                            {idx > 0 && (
+                              <p className="text-xs text-green-600 mt-1 font-semibold">
+                                +{week.score - classData.weeklyTrend[idx-1].score}
+                              </p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Insights */}
+                      <div className="bg-gradient-to-br from-sage-50 to-sage-100 p-6 rounded-2xl border-2 border-sage-300">
+                        <h4 className="text-lg font-bold text-gray-900 mb-3">📊 Key Insights</h4>
+                        <ul className="space-y-2">
+                          <li className="flex items-start gap-2">
+                            <span className="text-green-600 font-bold">✓</span>
+                            <span className="text-gray-700">Consistent upward trend over 4 weeks</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="text-green-600 font-bold">✓</span>
+                            <span className="text-gray-700">Average improvement of +2 points per week</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="text-green-600 font-bold">✓</span>
+                            <span className="text-gray-700">Current score is {classData.healthScore - classData.schoolAverage} points above school average</span>
+                          </li>
+                        </ul>
+                      </div>
+
+                      <button 
+                        onClick={() => setShowTrendModal(false)}
+                        className="w-full text-white py-4 rounded-xl font-bold text-lg transition-all shadow-lg hover:shadow-xl hover:opacity-90"
+                        style={{background: '#14b8a6'}}
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Metric Card Mini-Modals */}
+              
+              {/* Modal 1: Students Need Help */}
+              {metricModal === 'students' && (
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50" onClick={() => setMetricModal(null)}>
+                  <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                    <div className="text-white p-5 rounded-t-2xl flex items-center justify-between" style={{background: '#6B8E7F'}}>
+                      <div className="flex items-center gap-3">
+                        <UserCheck className="w-7 h-7" />
+                        <h3 className="text-2xl font-bold">Students Needing Support</h3>
+                      </div>
+                      <button onClick={() => setMetricModal(null)} className="bg-white/20 hover:bg-white/30 p-2 rounded-full transition-all">
+                        <X className="w-5 h-5" />
+                      </button>
+                    </div>
+                    <div className="p-6">
+                      <p className="text-gray-600 mb-4">4 students require priority intervention</p>
+                      <div className="space-y-3">
+                        {atRiskStudents.map((student, idx) => (
+                          <div key={idx} className="bg-gray-50 p-4 rounded-xl border-2 border-gray-200 hover:border-sage-300 transition-all">
+                            <div className="flex items-center justify-between mb-2">
+                              <h4 className="font-bold text-gray-900">{student.name}</h4>
+                              <span className={`px-3 py-1 rounded-full text-sm font-semibold ${
+                                student.urgency === 'high' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'
+                              }`}>
+                                {student.urgency === 'high' ? '🚨 High' : '⚠️ Medium'} Priority
+                              </span>
+                            </div>
+                            <p className="text-sm text-gray-700 mb-1"><strong>Grade:</strong> {student.avgGrade}</p>
+                            <p className="text-sm text-gray-700"><strong>Challenge:</strong> {student.primaryIssue}</p>
+                          </div>
+                        ))}
+                      </div>
+                      <button 
+                        onClick={() => {
+                          setMetricModal(null);
+                          scrollToSection('students');
+                        }}
+                        className="w-full mt-4 text-white py-3 rounded-xl font-bold transition-all shadow-lg hover:opacity-90"
+                        style={{background: '#6B8E7F'}}
+                      >
+                        View Full Details →
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Modal 2: Most Missed Skill */}
+              {metricModal === 'skill' && (
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50" onClick={() => setMetricModal(null)}>
+                  <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                    <div className="text-white p-5 rounded-t-2xl flex items-center justify-between" style={{background: '#6B8E7F'}}>
+                      <div className="flex items-center gap-3">
+                        <Target className="w-7 h-7" />
+                        <h3 className="text-2xl font-bold">Most Missed Skill</h3>
+                      </div>
+                      <button onClick={() => setMetricModal(null)} className="bg-white/20 hover:bg-white/30 p-2 rounded-full transition-all">
+                        <X className="w-5 h-5" />
+                      </button>
+                    </div>
+                    <div className="p-6">
+                      <div className="bg-gradient-to-br from-red-50 to-orange-50 p-5 rounded-xl border-2 border-red-200 mb-4">
+                        <h4 className="text-xl font-bold text-gray-900 mb-2">Math: Word Problems</h4>
+                        <p className="text-gray-700 mb-3">4 students are struggling with this skill</p>
+                        <div className="flex items-center gap-2 mb-3">
+                          <div className="flex-1 bg-gray-200 rounded-full h-3">
+                            <div className="bg-red-500 h-3 rounded-full" style={{width: '20%'}}></div>
+                          </div>
+                          <span className="text-sm font-semibold text-gray-600">20% struggling</span>
+                        </div>
+                        <p className="text-sm text-gray-600 italic">💡 Students struggle to translate word problems into equations</p>
+                      </div>
+
+                      <h5 className="font-bold text-gray-900 mb-2">Students who need help:</h5>
+                      <div className="flex flex-wrap gap-2 mb-4">
+                        {skills[3].strugglingStudents.map((student, idx) => (
+                          <span key={idx} className="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-medium">
+                            {student}
+                          </span>
+                        ))}
+                      </div>
+
+                      <button 
+                        onClick={() => {
+                          setMetricModal(null);
+                          scrollToSection('interventions');
+                        }}
+                        className="w-full text-white py-3 rounded-xl font-bold transition-all shadow-lg hover:opacity-90"
+                        style={{background: '#6B8E7F'}}
+                      >
+                        View Intervention Plans →
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Modal 3: vs School Average Comparison */}
+              {metricModal === 'comparison' && (
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50" onClick={() => setMetricModal(null)}>
+                  <div className="bg-white rounded-2xl max-w-3xl w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                    <div className="text-white p-5 rounded-t-2xl flex items-center justify-between" style={{background: '#6B8E7F'}}>
+                      <div className="flex items-center gap-3">
+                        <TrendingUp className="w-7 h-7" />
+                        <h3 className="text-2xl font-bold">Performance Comparison</h3>
+                      </div>
+                      <button onClick={() => setMetricModal(null)} className="bg-white/20 hover:bg-white/30 p-2 rounded-full transition-all">
+                        <X className="w-5 h-5" />
+                      </button>
+                    </div>
+                    <div className="p-6">
+                      <div className="grid grid-cols-3 gap-4 mb-6">
+                        <div className="bg-gradient-to-br from-sage-50 to-sage-100 p-5 rounded-xl border-2 border-sage-300 text-center">
+                          <p className="text-sm text-gray-600 mb-1">Your Class</p>
+                          <p className="text-4xl font-bold text-sage-700">78%</p>
+                        </div>
+                        <div className="bg-gray-50 p-5 rounded-xl border-2 border-gray-200 text-center">
+                          <p className="text-sm text-gray-600 mb-1">School Average</p>
+                          <p className="text-4xl font-bold text-gray-700">73%</p>
+                        </div>
+                        <div className="bg-blue-50 p-5 rounded-xl border-2 border-blue-200 text-center">
+                          <p className="text-sm text-gray-600 mb-1">National Avg</p>
+                          <p className="text-4xl font-bold text-blue-700">72%</p>
+                        </div>
+                      </div>
+
+                      <div className="bg-gradient-to-br from-green-50 to-teal-50 p-5 rounded-xl border-2 border-green-200 mb-4">
+                        <div className="flex items-center gap-3 mb-2">
+                          <TrendingUp className="w-6 h-6 text-green-600" />
+                          <h4 className="font-bold text-gray-900">You're performing above benchmarks!</h4>
+                        </div>
+                        <ul className="space-y-2 text-sm text-gray-700">
+                          <li className="flex items-start gap-2">
+                            <span className="text-green-600 font-bold">✓</span>
+                            <span>+5 percentage points above your school average</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="text-green-600 font-bold">✓</span>
+                            <span>+6 percentage points above national average</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="text-green-600 font-bold">✓</span>
+                            <span>In the 68th percentile nationally</span>
+                          </li>
+                        </ul>
+                      </div>
+
+                      <button 
+                        onClick={() => setMetricModal(null)}
+                        className="w-full text-white py-3 rounded-xl font-bold transition-all shadow-lg hover:opacity-90"
+                        style={{background: '#6B8E7F'}}
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Modal 4: Class Roster & Grade Distribution */}
+              {metricModal === 'roster' && (
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50" onClick={() => setMetricModal(null)}>
+                  <div className="bg-white rounded-2xl max-w-3xl w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                    <div className="text-white p-5 rounded-t-2xl flex items-center justify-between" style={{background: '#6B8E7F'}}>
+                      <div className="flex items-center gap-3">
+                        <Users className="w-7 h-7" />
+                        <h3 className="text-2xl font-bold">Class Overview</h3>
+                      </div>
+                      <button onClick={() => setMetricModal(null)} className="bg-white/20 hover:bg-white/30 p-2 rounded-full transition-all">
+                        <X className="w-5 h-5" />
+                      </button>
+                    </div>
+                    <div className="p-6">
+                      <h4 className="font-bold text-gray-900 mb-4">Grade Distribution (20 students)</h4>
+                      <div className="grid grid-cols-5 gap-3 mb-6">
+                        <div className="bg-green-50 p-4 rounded-xl border-2 border-green-200 text-center">
+                          <div className="text-3xl font-bold text-green-700">{classData.gradeDistribution.A}</div>
+                          <div className="text-sm text-gray-600 mt-1">A grades</div>
+                          <div className="text-xs text-gray-500">{Math.round(classData.gradeDistribution.A/classData.classSize*100)}%</div>
+                        </div>
+                        <div className="bg-yellow-50 p-4 rounded-xl border-2 border-yellow-200 text-center">
+                          <div className="text-3xl font-bold text-yellow-700">{classData.gradeDistribution.B}</div>
+                          <div className="text-sm text-gray-600 mt-1">B grades</div>
+                          <div className="text-xs text-gray-500">{Math.round(classData.gradeDistribution.B/classData.classSize*100)}%</div>
+                        </div>
+                        <div className="bg-orange-50 p-4 rounded-xl border-2 border-orange-200 text-center">
+                          <div className="text-3xl font-bold text-orange-700">{classData.gradeDistribution.C}</div>
+                          <div className="text-sm text-gray-600 mt-1">C grades</div>
+                          <div className="text-xs text-gray-500">{Math.round(classData.gradeDistribution.C/classData.classSize*100)}%</div>
+                        </div>
+                        <div className="bg-red-50 p-4 rounded-xl border-2 border-red-200 text-center">
+                          <div className="text-3xl font-bold text-red-700">{classData.gradeDistribution.D}</div>
+                          <div className="text-sm text-gray-600 mt-1">D grades</div>
+                          <div className="text-xs text-gray-500">{Math.round(classData.gradeDistribution.D/classData.classSize*100)}%</div>
+                        </div>
+                        <div className="bg-red-100 p-4 rounded-xl border-2 border-red-300 text-center">
+                          <div className="text-3xl font-bold text-red-800">{classData.gradeDistribution.F}</div>
+                          <div className="text-sm text-gray-600 mt-1">F grades</div>
+                          <div className="text-xs text-gray-500">{Math.round(classData.gradeDistribution.F/classData.classSize*100)}%</div>
+                        </div>
+                      </div>
+
+                      <div className="bg-gradient-to-br from-sage-50 to-sage-100 p-4 rounded-xl border-2 border-sage-200">
+                        <h5 className="font-bold text-gray-900 mb-2">Key Insights</h5>
+                        <ul className="space-y-1 text-sm text-gray-700">
+                          <li className="flex items-start gap-2">
+                            <span className="text-sage-600 font-bold">•</span>
+                            <span>70% of students earning B or higher</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="text-sage-600 font-bold">•</span>
+                            <span>4 students (20%) need immediate support</span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="text-sage-600 font-bold">•</span>
+                            <span>Strong performance in top tier (6 A students)</span>
+                          </li>
+                        </ul>
+                      </div>
+
+                      <button 
+                        onClick={() => {
+                          setMetricModal(null);
+                          scrollToSection('skills');
+                        }}
+                        className="w-full mt-4 text-white py-3 rounded-xl font-bold transition-all shadow-lg hover:opacity-90"
+                        style={{background: '#6B8E7F'}}
+                      >
+                        View Detailed Breakdown →
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Parent Email Template Modal */}
+              {showEmailModal && (
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50" onClick={() => setShowEmailModal(false)}>
+                  <div className="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                    <div className="sticky top-0 text-white p-8 rounded-t-3xl" style={{background: '#6B8E7F'}}>
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h2 className="text-3xl font-bold mb-2">📧 Parent Communication Template</h2>
+                          <p className="text-lg opacity-90">Ready-to-send email for parents</p>
+                        </div>
+                        <button onClick={() => setShowEmailModal(false)} className="bg-white/20 hover:bg-white/30 p-2 rounded-full transition-all">
+                          <X className="w-6 h-6" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="p-8 space-y-6">
+                      <div className="bg-gray-50 p-6 rounded-2xl border-2 border-gray-200">
+                        <div className="mb-4">
+                          <label className="block text-sm font-semibold text-gray-700 mb-2">Subject Line:</label>
+                          <input 
+                            type="text" 
+                            value="Update on Your Child's Progress - 3rd Grade" 
+                            readOnly
+                            className="w-full p-3 border-2 border-gray-200 rounded-lg bg-white font-medium"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="bg-white p-6 rounded-2xl border-2 border-gray-200">
+                        <label className="block text-sm font-semibold text-gray-700 mb-3">Email Body:</label>
+                        <div className="bg-gray-50 p-6 rounded-xl border border-gray-200 font-sans leading-relaxed text-gray-800">
+                          <p className="mb-4">Dear Parents and Guardians,</p>
+                          
+                          <p className="mb-4">
+                            I wanted to share some updates on our class's progress and provide you with insights into how your child is doing academically.
+                          </p>
+                          
+                          <p className="mb-4">
+                            <strong>Overall Class Performance:</strong><br/>
+                            I'm pleased to report that our class has shown steady improvement over the past month, with an average score of <strong>78%</strong>. This is above both our school average (73%) and puts us in the 68th percentile nationally.
+                          </p>
+                          
+                          <p className="mb-4">
+                            <strong>Areas of Focus:</strong><br/>
+                            We've identified that some students need additional support in <strong>Math: Word Problems</strong> and <strong>Reading: Finding Text Evidence</strong>. I've created personalized intervention plans for students who are struggling in these areas.
+                          </p>
+                          
+                          <p className="mb-4">
+                            <strong>How You Can Help at Home:</strong>
+                          </p>
+                          <ul className="list-disc list-inside mb-4 space-y-2 ml-4">
+                            <li>Practice reading together and ask your child to point out evidence from the text</li>
+                            <li>Work through word problems step-by-step, drawing pictures when helpful</li>
+                            <li>Celebrate small wins and encourage a growth mindset</li>
+                            <li>Reach out if you have any questions or concerns</li>
+                          </ul>
+                          
+                          <p className="mb-4">
+                            If your child is one of the students receiving additional support, you'll receive a separate email with specific details about their personalized intervention plan and how we're working together to help them succeed.
+                          </p>
+                          
+                          <p className="mb-4">
+                            Thank you for your continued partnership in your child's education. Together, we can help every student reach their full potential.
+                          </p>
+                          
+                          <p className="mb-2">Warm regards,</p>
+                          <p className="font-semibold">[Your Name]</p>
+                          <p className="text-sm text-gray-600">3rd Grade Teacher</p>
+                        </div>
+                      </div>
+
+                      <div className="bg-blue-50 p-6 rounded-2xl border-2 border-blue-200">
+                        <div className="flex items-start gap-3">
+                          <div className="text-2xl">💡</div>
+                          <div>
+                            <p className="font-semibold text-gray-900 mb-2">Pro Tip:</p>
+                            <p className="text-sm text-gray-700 leading-relaxed">
+                              This template can be customized for individual parents. For students needing extra support, 
+                              consider adding specific details from their personalized intervention plan in a follow-up email.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex gap-3">
+                        <button 
+                          onClick={handleCopyEmail}
+                          className="flex-1 text-white py-4 rounded-xl font-bold text-lg transition-all shadow-lg"
+                          style={{background: '#6B8E7F'}}
+                        >
+                          📋 Copy to Clipboard
+                        </button>
+                        <button 
+                          onClick={() => setShowEmailModal(false)}
+                          className="px-8 bg-white border-2 border-gray-300 text-gray-700 py-4 rounded-xl font-semibold hover:border-gray-400 transition-all"
+                        >
+                          Close
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Success Toast Notification */}
+              {showSuccessToast && (
+                <div className="fixed bottom-8 right-8 z-50 animate-bounce">
+                  <div className="text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3" style={{background: '#6B8E7F'}}>
+                    <CheckCircle className="w-6 h-6" />
+                    <span className="font-semibold text-lg">{toastMessage}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<ClassroomInsights />);
+    </script>
+</body>
+</html>
