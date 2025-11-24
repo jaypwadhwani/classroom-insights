@@ -104,9 +104,9 @@ Demonstrates:
 
 ## 👤 Contact
 
-**Created by:** [Your Name]  
-**LinkedIn:** [your-linkedin]  
-**Email:** [your-email]
+**Created by:** [Jay Wadhwani]  
+**LinkedIn:** [https://www.linkedin.com/in/jaypwadhwani/]  
+**Email:** [Jay.P.Wadhwani@gmail.com]
 
 ---
 
